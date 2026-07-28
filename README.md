@@ -2,7 +2,10 @@
 
 A self-contained HTML slide deck for a 10-minute summer research talk, covering
 three threads: the MACRO Summer Program, GEANT4 simulation of the RADiCAL
-calorimeter, and preparation of the RLMT long-term monitoring archive.
+calorimeter, and preparation of the ~25-year archive from the **Robert L. Mutel
+Telescope (RLMT)** — the robotic 0.51 m reflector at Winer Observatory, Arizona,
+operated by the MACRO Consortium (Coe College, Macalester, Augustana, Knox, and
+the University of Iowa).
 
 **▶ [Open the deck](https://rubenprz18.github.io/COE_REU_2026/)**
 
@@ -48,7 +51,7 @@ just knowing that you did.
 | 7 | RADiCAL — what it is | 0:55 |
 | 8 | Simulating it in GEANT4 | 1:05 |
 | 9 | What the simulation shows | 0:55 |
-| 10 | RLMT archive | 0:55 |
+| 10 | Robert L. Mutel Telescope | 0:55 |
 | 11 | Data preparation | 0:50 |
 | 12 | Summary & next steps | 0:45 |
 | 13 | Acknowledgments | 0:20 |
