@@ -1,0 +1,5 @@
+# Local annotated working copy — keeps the "need from you" reminders and
+# draft placeholders out of the public repo. index.html is the published deck.
+talk_outline.html
+
+.DS_Store

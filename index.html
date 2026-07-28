@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summer Research — 10-Minute Talk</title>
+<style>
+  :root{
+    --crimson:#880011;
+    --gold:#d3902f;
+    --lightgold:#DAA252;
+    --ink:#2B0509;
+    --paper:#f9f9f9;
+    --rule:rgba(255,255,255,.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;overflow:hidden;background:var(--ink);}
+  body{
+    font:400 1rem/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;
+    color:var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- slide stage ---------- */
+  .slide{
+    position:fixed; inset:0;
+    display:none;
+    flex-direction:column;
+    padding:5.5vmin 7vmin 7vmin;
+    opacity:0;
+    transition:opacity .18s ease;
+  }
+  .slide.active{display:flex;opacity:1;}
+
+  .kicker{
+    font-size:1.55vmin; letter-spacing:.35em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:1.4vmin;
+  }
+  .slide h2{
+    font-size:4.4vmin; font-weight:700; letter-spacing:-.02em;
+    line-height:1.12; margin-bottom:.6vmin;
+  }
+  .rule{
+    width:12vmin; height:.45vmin; background:var(--gold);
+    margin:1.6vmin 0 2.6vmin; flex:none;
+  }
+
+  ul.pts{list-style:none; margin-bottom:1.4vmin;}
+  ul.pts > li{
+    position:relative; padding-left:3.2vmin; margin-bottom:1.5vmin;
+    font-size:2.35vmin; line-height:1.42;
+  }
+  ul.pts > li::before{
+    content:""; position:absolute; left:0; top:.72em;
+    width:1.5vmin; height:.32vmin; background:var(--gold);
+  }
+  ul.pts ul{list-style:none; margin-top:1vmin;}
+  ul.pts ul li{
+    position:relative; padding-left:2.6vmin; margin-bottom:.7vmin;
+    font-size:1.95vmin; opacity:.86;
+  }
+  ul.pts ul li::before{
+    content:""; position:absolute; left:0; top:.7em;
+    width:1vmin; height:1vmin; border:.22vmin solid var(--lightgold);
+    border-radius:50%;
+  }
+  strong{color:#fff;font-weight:700;}
+  em{color:var(--lightgold);font-style:italic;}
+
+  /* ---------- figure placeholders ---------- */
+  .fig{
+    flex:1 1 auto; min-height:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    background:#000; color:#fff;
+    border:.35vmin dashed #5a5a5a; border-radius:.6vmin;
+    padding:2.5vmin;
+  }
+  .fig.light{background:#fff;color:#111;border-color:#9a9a9a;}
+  .fig .tag{
+    font-size:1.4vmin; letter-spacing:.3em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:1.4vmin;
+  }
+  .fig.light .tag{color:var(--crimson);}
+  .fig .desc{font-size:2vmin; line-height:1.5; max-width:70%;}
+
+  /* ---------- title slide ---------- */
+  .titleslide{justify-content:center; padding-left:9vmin;}
+  .titleslide h1{
+    font-size:6.6vmin; font-weight:700; letter-spacing:-.025em;
+    line-height:1.08; max-width:80%;
+  }
+  .titleslide .sub{font-size:3vmin; color:var(--gold); margin-top:2.4vmin;}
+  .titleslide .byline{font-size:2.2vmin; opacity:.8; margin-top:4vmin;}
+  .titleslide .fig{flex:0 0 26vmin; margin-top:4vmin;}
+
+  /* ---------- chrome ---------- */
+  #timer{
+    position:fixed; top:3vmin; right:4vmin;
+    font-variant-numeric:tabular-nums;
+    font-size:3.2vmin; font-weight:700; letter-spacing:.02em;
+    color:var(--gold); background:rgba(0,0,0,.35);
+    padding:.7vmin 1.8vmin; border-radius:.6vmin;
+    border:.25vmin solid rgba(211,144,47,.35);
+    display:none; z-index:40;
+  }
+  #timer.warn{color:#ffcf6b;border-color:rgba(255,207,107,.6);}
+  #timer.over{color:#fff;background:var(--crimson);border-color:var(--crimson);}
+  #timer.paused{opacity:.45;}
+
+  #counter{
+    position:fixed; bottom:3vmin; right:4vmin;
+    font-size:1.7vmin; opacity:.5; z-index:40;
+  }
+  #progress{
+    position:fixed; left:0; bottom:0; height:.5vmin;
+    background:var(--gold); width:0; transition:width .18s ease; z-index:40;
+  }
+  #help{
+    position:fixed; bottom:3vmin; left:4vmin;
+    font-size:1.5vmin; opacity:.38; z-index:40;
+  }
+
+  /* ---------- speaker notes overlay ---------- */
+  .notes{display:none;}
+  body.shownotes .notes{
+    display:block; margin-top:1.6vmin; padding:1.3vmin 1.8vmin;
+    font-size:1.75vmin; line-height:1.45; border-radius:.4vmin; flex:none;
+  }
+  body.shownotes .notes{background:rgba(218,162,82,.13); border-left:.4vmin solid var(--lightgold);}
+  .notes b{color:var(--gold);}
+  body.shownotes .fig{flex:0 1 auto;min-height:14vmin;}
+  body.shownotes ul.pts > li{margin-bottom:1vmin;font-size:2.1vmin;}
+
+  #notesflag{
+    position:fixed; top:3vmin; left:4vmin; z-index:40;
+    font-size:1.5vmin; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--lightgold); display:none;
+  }
+  body.shownotes #notesflag{display:block;}
+</style>
+</head>
+<body>
+
+<div id="timer">0:00</div>
+<div id="notesflag">Speaker notes</div>
+<div id="counter"></div>
+<div id="help">← → navigate · N notes · R reset timer · P pause · F fullscreen</div>
+<div id="progress"></div>
+
+<!-- ===== 1. TITLE — no timer ===== -->
+<section class="slide titleslide">
+  <div class="kicker">Coe College · Summer 2026</div>
+  <h1>From Radio Telescopes to Calorimeters</h1>
+  <div class="sub">A summer across two scales</div>
+  <div class="byline">R. Perez · Coe College</div>
+  <div class="fig">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Title visual — split composition: VLA dish array on the left,
+    RADiCAL module / GEANT4 shower render on the right. Coe wordmark bottom right.</div>
+  </div>
+</section>
+
+<!-- ===== 2. ROADMAP — 30s ===== -->
+<section class="slide" data-time="30">
+  <div class="kicker">Roadmap</div>
+  <h2>Three threads</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li><strong>1 · MACRO Summer Program</strong> — six weeks learning how astronomical research actually works</li>
+    <li><strong>2 · RADiCAL calorimeter</strong> — simulating a fast, radiation-hard detector in GEANT4</li>
+    <li><strong>3 · RLMT archive</strong> — preparing ~25 years of monitoring data for long-term use</li>
+    <li>Common thread: <em>turning raw instrument output into something you can do science with</em></li>
+  </ul>
+  <div class="fig light">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Three-column roadmap graphic — one icon per thread (radio dish /
+    detector module / data archive), six-week timeline as a bar underneath.</div>
+  </div>
+  <div class="notes"><b>Delivery:</b> This is your contract with the audience. Say the three
+  things, then say them again in the same order later. Don't elaborate — 30 seconds, move on.</div>
+</section>
+
+<!-- ===== 3. MACRO — 55s ===== -->
+<section class="slide" data-time="55">
+  <div class="kicker">Thread 1 · MACRO Summer Program</div>
+  <h2>Six weeks of fundamentals</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li>Intensive introduction to the fundamentals of astronomical research</li>
+    <li>Observing proposals, archives, calibration, analysis — the full path</li>
+    <li>Cohort structure: who else was in it, how the work was organized</li>
+    <li>Why it matters: <em>you can't analyze data you don't know how to get</em></li>
+  </ul>
+  <div class="fig">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Program photo, or a six-week schedule graphic showing the arc from
+    fundamentals → NRAO access → VLA analysis → light curves.</div>
+  </div>
+</section>
+
+<!-- ===== 4. NRAO — 50s ===== -->
+<section class="slide" data-time="50">
+  <div class="kicker">Thread 1 · MACRO Summer Program</div>
+  <h2>Getting to the data — NRAO access</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li>How observations are proposed, scheduled, and released</li>
+    <li>The tooling you had to learn before any science happened</li>
+    <li>Practical friction: accounts, data volumes, formats, compute environment</li>
+  </ul>
+  <div class="fig light">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Screenshot of the NRAO archive query interface with a real search you
+    ran — highlight the target, band, and configuration fields.</div>
+  </div>
+  <div class="notes"><b>Delivery:</b> Audiences underrate this slide and speakers skip it.
+  Thirty honest seconds on "here's what it takes to even open the data" is more memorable
+  than another plot.</div>
+</section>
+
+<!-- ===== 5. VLA — 60s ===== -->
+<section class="slide" data-time="60">
+  <div class="kicker">Thread 1 · MACRO Summer Program</div>
+  <h2>VLA data analysis</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li>What the Very Large Array measures, and why interferometry needs processing</li>
+    <li>The pipeline: calibration → flagging → imaging → source extraction</li>
+    <li>Which target(s) and observing band you worked with</li>
+    <li>What surprised you about the raw data</li>
+  </ul>
+  <div class="fig">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Before/after pair — raw or uncalibrated visibilities on the left,
+    cleaned radio image with the source detected on the right. Same color scale, beam
+    ellipse in the corner.</div>
+  </div>
+</section>
+
+<!-- ===== 6. LIGHT CURVES — 60s ===== -->
+<section class="slide" data-time="60">
+  <div class="kicker">Thread 1 · MACRO Summer Program</div>
+  <h2>Light curve analysis</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li>From images to time series: extracting flux per epoch</li>
+    <li>What variability you looked for, and on what timescale</li>
+    <li>Handling gaps, upper limits, and uneven sampling</li>
+    <li>What the light curve showed — or honestly, what it didn't</li>
+  </ul>
+  <div class="fig light">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Light curve — flux vs. time with error bars, non-detections as
+    downward arrows. Mark any flare or trend you discuss.</div>
+  </div>
+  <div class="notes"><b>Delivery:</b> Natural climax of thread 1. If the result was a null
+  or a noisy curve, say so plainly — a clean account of a non-detection reads as
+  competence, not failure.</div>
+</section>
+
+<!-- ===== 7. RADiCAL — 55s ===== -->
+<section class="slide" data-time="55">
+  <div class="kicker">Thread 2 · RADiCAL calorimeter</div>
+  <h2>What it is, and why</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li>A <strong>fast, radiation-hard sampling calorimeter</strong> for future high-luminosity colliders</li>
+    <li>Alternating LYSO(Ce) scintillator and tungsten plates — roughly 25 radiation lengths</li>
+    <li>Quartz capillaries run the module's length, with wavelength-shifting filaments at shower maximum</li>
+    <li>Read out at <em>both</em> ends by SiPMs — averaging the two cancels shower-depth jitter</li>
+    <li>The point: picosecond timing to separate overlapping collisions</li>
+  </ul>
+  <div class="fig">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Module cross-section and side view — LYSO/W layer stack, capillary
+    positions in the tile face, SiPM cards at both ends. Label dimensions and layer count.</div>
+  </div>
+  <div class="notes"><b>Delivery:</b> Don't explain the whole detector. Give the audience
+  one idea: <em>light travels along fibers to both ends, and timing both ends is what buys
+  you precision.</em></div>
+</section>
+
+<!-- ===== 8. GEANT4 — 65s ===== -->
+<section class="slide" data-time="65">
+  <div class="kicker">Thread 2 · RADiCAL calorimeter</div>
+  <h2>Simulating it in GEANT4</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li>Started from the GEANT4 getting-started guides — built up from example geometry to a full module</li>
+    <li>Defined materials by their <em>optical</em> properties, not just densities</li>
+    <li>Full optical photon tracking: scintillation, wavelength shifting, detection at the photocathodes</li>
+    <li>What made it hard — the honest engineering:
+      <ul>
+        <li>Photon counts explode at high beam energy — millions to billions per event</li>
+        <li>Photons bounce forever inside a reflective wrap; without an explicit cutoff, events never finish</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="fig">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">GEANT4 visualization — single electron event, shower developing
+    through the layer stack, optical photons propagating along the capillaries toward the
+    readout ends.</div>
+  </div>
+  <div class="notes"><b>Delivery:</b> Those last two sub-bullets are the most interesting
+  thing in the deck. A talk that admits the simulation <em>hung</em> until you found the
+  photon loop beats one that presents a finished pipeline as if it appeared fully formed.</div>
+</section>
+
+<!-- ===== 9. RESULTS — 55s ===== -->
+<section class="slide" data-time="55">
+  <div class="kicker">Thread 2 · RADiCAL calorimeter</div>
+  <h2>What the simulation shows</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li>Shower development: energy per LYSO layer, with shower maximum moving deeper as beam energy rises</li>
+    <li>Timing resolution improves with energy, following the expected <em>a</em>/√E ⊕ <em>b</em> form</li>
+    <li>Compared against the published measurement as a validation check</li>
+    <li>Key lesson: when a resolution looked bad, the problem was the <em>reference detector</em>,
+        not the module — decompose before you "fix" anything</li>
+  </ul>
+  <div class="fig light">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Two panels — (a) energy fraction per LYSO layer at several beam
+    energies, shower max migrating deeper; (b) timing resolution vs. beam energy with fitted
+    curve, simulation overlaid on published values.</div>
+  </div>
+</section>
+
+<!-- ===== 10. RLMT — 55s ===== -->
+<section class="slide" data-time="55">
+  <div class="kicker">Thread 3 · RLMT archive</div>
+  <h2>Twenty-five years of data</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li>~25 years of continuous monitoring observations</li>
+    <li>Why a long baseline matters: variability you cannot see in a single season</li>
+    <li>The state it arrived in — formats, conventions, and metadata that drifted over two decades</li>
+    <li>Goal: a uniform, queryable archive rather than a pile of directories</li>
+  </ul>
+  <div class="fig">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Timeline spanning ~25 years — observation density per year, annotated
+    with instrument or format changes. Leave the gaps visible.</div>
+  </div>
+</section>
+
+<!-- ===== 11. DATA PREP — 50s ===== -->
+<section class="slide" data-time="50">
+  <div class="kicker">Thread 3 · RLMT archive</div>
+  <h2>Data preparation</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li>Inventory first: what exists, what's corrupt, what's duplicated</li>
+    <li>Normalizing headers and naming so 2001 and 2025 can be queried the same way</li>
+    <li>Calibration frames — matching darks and flats to the right epoch</li>
+    <li>Documenting the process so the next student can pick it up</li>
+  </ul>
+  <div class="fig light">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Pipeline flow — raw archive → inventory/validation → header
+    normalization → calibration matching → uniform output. Annotate with counts per stage.</div>
+  </div>
+  <div class="notes"><b>Delivery:</b> Frame this as infrastructure that <em>enables</em>
+  science, and give one number conveying scale. Data-cleaning slides land when the audience
+  grasps the size of the problem.</div>
+</section>
+
+<!-- ===== 12. SUMMARY — 45s ===== -->
+<section class="slide" data-time="45">
+  <div class="kicker">Closing</div>
+  <h2>Summary &amp; next steps</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li><strong>MACRO</strong> — learned the full path from archive access to a light curve</li>
+    <li><strong>RADiCAL</strong> — built a full optical GEANT4 simulation and validated it against published results</li>
+    <li><strong>RLMT</strong> — turned 25 years of heterogeneous data into a usable archive</li>
+  </ul>
+  <div class="fig light">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Callback to the slide-2 roadmap graphic, now with each thread marked
+    complete and a short "what's next" under each.</div>
+  </div>
+  <div class="notes"><b>Delivery:</b> Reuse the slide-2 visual deliberately. Bookending the
+  roadmap makes a three-part talk feel like one talk.</div>
+</section>
+
+<!-- ===== 13. ACKNOWLEDGMENTS — 20s ===== -->
+<section class="slide" data-time="20">
+  <div class="kicker">Closing</div>
+  <h2>Acknowledgments</h2>
+  <div class="rule"></div>
+  <ul class="pts">
+    <li>Mentors and collaborators, by name</li>
+    <li>MACRO program staff · NRAO</li>
+    <li>Coe College summer research program</li>
+    <li>National Science Foundation support</li>
+  </ul>
+  <div class="fig">
+    <span class="tag">Figure placeholder</span>
+    <div class="desc">Coe College wordmark, NSF logo, NRAO logo, and any collaborator
+    institution marks. Keep it sparse.</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var slides  = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var timerEl = document.getElementById('timer');
+  var countEl = document.getElementById('counter');
+  var progEl  = document.getElementById('progress');
+  var idx = 0, remaining = 0, allotted = 0, tick = null, paused = false;
+
+  function fmt(s){
+    var neg = s < 0; s = Math.abs(s);
+    var m = Math.floor(s/60), r = s%60;
+    return (neg?'+':'') + m + ':' + (r<10?'0':'') + r;
+  }
+
+  function paint(){
+    timerEl.textContent = fmt(remaining);
+    timerEl.classList.toggle('over', remaining < 0);
+    timerEl.classList.toggle('warn', remaining >= 0 && allotted > 0 && remaining <= Math.max(5, allotted*0.25));
+    timerEl.classList.toggle('paused', paused);
+  }
+
+  function stopTimer(){ if(tick){ clearInterval(tick); tick = null; } }
+
+  function startTimer(){
+    stopTimer();
+    if(!allotted){ timerEl.style.display = 'none'; return; }
+    timerEl.style.display = 'block';
+    paused = false;
+    remaining = allotted;
+    paint();
+    tick = setInterval(function(){
+      if(paused) return;
+      remaining--;
+      paint();
+    }, 1000);
+  }
+
+  function show(n, restart){
+    if(n < 0 || n >= slides.length) return;
+    slides[idx].classList.remove('active');
+    idx = n;
+    slides[idx].classList.add('active');
+
+    allotted = parseInt(slides[idx].getAttribute('data-time') || '0', 10);
+    countEl.textContent = (idx+1) + ' / ' + slides.length;
+    progEl.style.width = ((idx)/(slides.length-1)*100) + '%';
+
+    if(restart !== false) startTimer();
+  }
+
+  document.addEventListener('keydown', function(e){
+    switch(e.key){
+      case 'ArrowRight': case 'PageDown': case ' ': case 'Enter':
+        e.preventDefault(); show(idx+1); break;
+      case 'ArrowLeft': case 'PageUp': case 'Backspace':
+        e.preventDefault(); show(idx-1); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End':  e.preventDefault(); show(slides.length-1); break;
+      case 'n': case 'N':
+        document.body.classList.toggle('shownotes'); break;
+      case 'r': case 'R':
+        startTimer(); break;
+      case 'p': case 'P':
+        if(allotted){ paused = !paused; paint(); } break;
+      case 'f': case 'F':
+        if(!document.fullscreenElement){
+          (document.documentElement.requestFullscreen||function(){}).call(document.documentElement);
+        } else { document.exitFullscreen(); }
+        break;
+      case 'Escape':
+        break;
+    }
+  });
+
+  // click / tap to advance (right half forward, left half back)
+  document.addEventListener('click', function(e){
+    if(e.clientX > window.innerWidth * 0.35) show(idx+1); else show(idx-1);
+  });
+
+  show(0);
+})();
+</script>
+</body>
+</html>
